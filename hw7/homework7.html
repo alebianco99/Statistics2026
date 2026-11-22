@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework 7 - Statistics 2026</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../statistics.ico">
+  <script src="homework7.js" defer></script>
+</head>
+<body>
+  <main class="hw-container">
+    <a href="../index.html" class="btn-back">&larr; Back to Home</a>
+    <h1>Statistics</h1>
+    <p>Homework 7: Modes of Convergence in Probability Theory and Bayesian Statistical Inference</p>
+
+    <!-- ======================================================= -->
+    <!-- PART 1: MODES OF CONVERGENCE, LLN, CLT AND SQRT(N)      -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #2563eb;">
+      <h2>7.1 - Modes of Convergence, LLN, CLT and the Role of &radic;n</h2>
+
+      <h3>1. Main Modes of Convergence for a Sequence X<sub>n</sub> &rarr; X</h3>
+      <div class="table-wrapper" style="margin-top: 12px;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Formal Definition</th>
+              <th>Role in Statistics (LLN / CLT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Almost Sure (a.s.)</strong></td>
+              <td>P(&omega; : lim<sub>n&rarr;&infin;</sub> X<sub>n</sub>(&omega;) = X(&omega;)) = 1</td>
+              <td>Strong Law of Large Numbers (SLLN): S<sub>n</sub>/n &rarr; &mu; almost surely.</td>
+            </tr>
+            <tr>
+              <td><strong>In Probability (&rarr;<sub>P</sub>)</strong></td>
+              <td>lim<sub>n&rarr;&infin;</sub> P(|X<sub>n</sub> - X| &gt; &epsilon;) = 0 for all &epsilon; &gt; 0</td>
+              <td>Weak Law of Large Numbers (WLLN) and consistency of estimators.</td>
+            </tr>
+            <tr>
+              <td><strong>Mean-Square (L<sup>2</sup>)</strong></td>
+              <td>lim<sub>n&rarr;&infin;</sub> E[(X<sub>n</sub> - X)<sup>2</sup>] = 0</td>
+              <td>Controls Mean Squared Error (MSE) and variance decay (Var(S<sub>n</sub>/n) = &sigma;<sup>2</sup>/n &rarr; 0).</td>
+            </tr>
+            <tr>
+              <td><strong>In Distribution (&rarr;<sub>d</sub>)</strong></td>
+              <td>lim<sub>n&rarr;&infin;</sub> F<sub>X_n</sub>(x) = F<sub>X</sub>(x) at continuity points of F<sub>X</sub></td>
+              <td>Central Limit Theorem (CLT): &radic;n (S<sub>n</sub>/n - &mu;) / &sigma; &rarr;<sub>d</sub> N(0, 1).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top: 12px;">
+        <strong>Key relationships:</strong> Almost sure convergence and L<sup>2</sup> convergence each imply convergence in probability, though neither implies the other in general. Convergence in probability implies convergence in distribution, and the converse holds when the limit is a constant. Convergence in distribution alone does not guarantee convergence of moments without uniform integrability or additional conditions.
+      </p>
+
+      <h3>2. Why &radic;n Appears: Variance Additivity and Independence</h3>
+      <p>
+        For independent (or uncorrelated) random variables X<sub>1</sub>, ..., X<sub>n</sub> with common mean &mu; and finite variance &sigma;<sup>2</sup>, variance is additive over independent terms:
+      </p>
+      <div class="math-block">
+        Var(S<sub>n</sub>) = Var(&sum;<sub>i=1..n</sub> X<sub>i</sub>) = &sum;<sub>i=1..n</sub> Var(X<sub>i</sub>) = n&sigma;<sup>2</sup>
+      </div>
+      <p>
+        Consequently, the standard deviation of S<sub>n</sub> scales as &sigma;&radic;n, while the sample mean X&#772;<sub>n</sub> = S<sub>n</sub>/n has variance Var(X&#772;<sub>n</sub>) = &sigma;<sup>2</sup>/n and standard deviation &sigma;/&radic;n. Multiplying (X&#772;<sub>n</sub> - &mu;) by &radic;n cancels the 1/&radic;n shrinkage of standard deviation, keeping scale non-degenerate so the CLT yields a non-trivial limiting distribution rather than a point mass at 0 or an exploding spread.
+      </p>
+
+      <h3>3. Interactive Demonstration - Scaling of Sample Mean and Normalized Sum</h3>
+      <div class="calc-controls" style="margin-top: 12px;">
+        <label for="convSteps">Max Steps (n):</label>
+        <input type="number" id="convSteps" value="200" min="20" max="1000">
+
+        <label for="convTrials">Sample Paths:</label>
+        <input type="number" id="convTrials" value="40" min="5" max="300">
+
+        <button id="runConvBtn">Simulate Convergence</button>
+      </div>
+
+      <div class="grid-container" style="margin-top: 15px;">
+        <div>
+          <h4>Sample Mean S<sub>n</sub>/n (LLN, &mu; = 0.5)</h4>
+          <canvas id="llnCanvas" width="400" height="260"></canvas>
+        </div>
+        <div>
+          <h4>Scaled Deviation &radic;n (S<sub>n</sub>/n - &mu;) (CLT)</h4>
+          <canvas id="cltCanvas" width="400" height="260"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- PART 2: CONDITIONAL PROBABILITY, BAYES AND INFERENCE    -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #16a34a; margin-top: 30px;">
+      <h2>7.2 - Conditional Probability, Bayes' Theorem and Inference</h2>
+
+      <h3>1. Conditional Probability and Bayes' Rule</h3>
+      <p>
+        In probability theory, the conditional probability of event A given B (with P(B) &gt; 0) is P(A | B) = P(A &cap; B) / P(B), updating event probabilities once B is known. In statistical inference, parameters &theta; are unknown quantities and data D are observed:
+      </p>
+      <div class="math-block">
+        P(&theta; | D) = [ P(D | &theta;) &middot; P(&theta;) ] / P(D) &nbsp;&nbsp;&prop;&nbsp;&nbsp; Likelihood &times; Prior
+      </div>
+      <ul>
+        <li><strong>Prior P(&theta;):</strong> Initial distribution encoding prior information or assumptions about &theta; before observing D.</li>
+        <li><strong>Likelihood P(D | &theta;):</strong> Probability (or density) of the observed data D as a function of &theta;, summarizing data evidence.</li>
+        <li><strong>Posterior P(&theta; | D):</strong> Updated distribution after conditioning on D, serving as the new prior when additional data arrive.</li>
+      </ul>
+
+      <h3>2. Interactive Beta-Binomial Updating Example</h3>
+      <p>
+        Consider estimating a system compromise rate &theta; &isin; [0, 1] from k successes out of N trials using a Beta(&alpha;<sub>0</sub>, &beta;<sub>0</sub>) prior (mean &alpha;<sub>0</sub>/(&alpha;<sub>0</sub>+&beta;<sub>0</sub>)). The posterior is Beta(&alpha;<sub>0</sub> + k, &beta;<sub>0</sub> + N - k).
+      </p>
+
+      <div class="calc-controls" style="margin-top: 12px;">
+        <label for="priorAlpha">Prior &alpha;<sub>0</sub>:</label>
+        <input type="number" id="priorAlpha" value="2" min="0.5" max="50" step="0.5">
+
+        <label for="priorBeta">Prior &beta;<sub>0</sub>:</label>
+        <input type="number" id="priorBeta" value="8" min="0.5" max="50" step="0.5">
+
+        <label for="obsTrials">Trials (N):</label>
+        <input type="number" id="obsTrials" value="20" min="1" max="500">
+
+        <label for="obsSuccess">Successes (k):</label>
+        <input type="number" id="obsSuccess" value="12" min="0" max="500">
+
+        <button id="runBayesBtn">Update Posterior</button>
+      </div>
+
+      <div class="grid-container" style="margin-top: 15px;">
+        <div>
+          <h4>Prior vs. Posterior Density over &theta; &isin; [0, 1]</h4>
+          <canvas id="bayesCanvas" width="400" height="260"></canvas>
+        </div>
+        <div>
+          <h4>Posterior Summary</h4>
+          <div class="table-wrapper">
+            <table class="log-table" id="bayesTable">
+              <thead>
+                <tr>
+                  <th>Quantity</th>
+                  <th>Prior</th>
+                  <th>Posterior</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h3>3. Applications, Advantages, Limitations and Influence of Prior/Likelihood</h3>
+      <p>
+        Bayesian updating is central to sequential decision-making, risk modeling, anomaly detection, and hierarchical modeling where prior structure stabilizes small-sample estimates. Its main advantages are coherent probability calculus, natural incorporation of domain knowledge or regularization, and full posterior uncertainty quantification.
+      </p>
+      <p>
+        Key limitations include sensitivity to prior misspecification when sample size N is small and computational cost for complex likelihoods. When N is small or the prior is tightly concentrated, the prior strongly shapes the posterior; as N grows with a non-zero likelihood in the prior support, data evidence (the likelihood) dominates and posteriors from distinct priors converge toward the data-generating parameter.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Alessandro Bianco (matr. 2094385) - Statistics
+  </footer>
+</body>
+</html>
