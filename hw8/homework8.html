@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework 8 - Statistics 2026</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../statistics.ico">
+  <script src="homework8.js" defer></script>
+</head>
+<body>
+  <main class="hw-container">
+    <a href="../index.html" class="btn-back">&larr; Back to Home</a>
+    <h1>Statistics</h1>
+    <p>Homework 8: Correlation, Linear Regression, Geometric Mean of Slopes and Independence</p>
+
+    <!-- Section 1: Theoretical Foundations -->
+    <section class="section-box" style="border-left: 4px solid #2563eb;">
+      <h2>1. Theoretical Foundations - Correlation, OLS Regression and Proofs</h2>
+
+      <h3>1. Correlation and Its Relationship with Regression</h3>
+      <p>
+        Pearson's correlation coefficient <em>r</em> measures the strength and direction of the linear relationship between two variables <em>X</em> and <em>Y</em>, normalized in [-1, 1] by Cauchy-Schwarz:
+      </p>
+      <div class="math-block">
+        r = Cov(X, Y) / (&sigma;<sub>X</sub> &middot; &sigma;<sub>Y</sub>) = S<sub>XY</sub> / &radic;(S<sub>XX</sub> &middot; S<sub>YY</sub>)
+      </div>
+      <p>
+        While <em>r</em> is symmetric and dimensionless, linear regression models an asymmetric directional prediction. Standardizing both variables (Z<sub>X</sub> = (X - x&#772;)/s<sub>X</sub>, Z<sub>Y</sub> = (Y - y&#772;)/s<sub>Y</sub>) makes the regression slope equal to <em>r</em>.
+      </p>
+
+      <h3>2. Solving the Ordinary Least Squares (OLS) Problem for a and b</h3>
+      <p>
+        To predict <em>Y</em> from <em>X</em> via y&#770; = a + b x, we minimize the sum of squared vertical residuals S(a, b) = &sum;<sub>i=1..n</sub> (y<sub>i</sub> - a - b x<sub>i</sub>)<sup>2</sup>. Setting the partial derivatives to zero:
+      </p>
+      <div class="math-block">
+        &part;S / &part;a = -2 &sum; (y<sub>i</sub> - a - b x<sub>i</sub>) = 0 &nbsp;&rArr;&nbsp; a = y&#772; - b x&#772;<br>
+        &part;S / &part;b = -2 &sum; x<sub>i</sub> (y<sub>i</sub> - a - b x<sub>i</sub>) = 0 &nbsp;&rArr;&nbsp; b = S<sub>XY</sub> / S<sub>XX</sub> = r &middot; (s<sub>Y</sub> / s<sub>X</sub>)
+      </div>
+
+      <h3>3. Both Regression Lines and Geometric Average Verification</h3>
+      <p>
+        Swapping the roles of predictor and response yields two distinct regression lines intersecting at the centroid (x&#772;, y&#772;):
+      </p>
+      <ul>
+        <li><strong>Regression of Y on X:</strong> y&#770; = a<sub>Y|X</sub> + b<sub>Y|X</sub> x, with slope b<sub>Y|X</sub> = S<sub>XY</sub> / S<sub>XX</sub> = r &middot; (s<sub>Y</sub> / s<sub>X</sub>).</li>
+        <li><strong>Regression of X on Y:</strong> x&#770; = a<sub>X|Y</sub> + b<sub>X|Y</sub> y, with slope b<sub>X|Y</sub> = S<sub>XY</sub> / S<sub>YY</sub> = r &middot; (s<sub>X</sub> / s<sub>Y</sub>).</li>
+      </ul>
+      <div class="math-block">
+        b<sub>Y|X</sub> &middot; b<sub>X|Y</sub> = [ r &middot; (s<sub>Y</sub> / s<sub>X</sub>) ] &middot; [ r &middot; (s<sub>X</sub> / s<sub>Y</sub>) ] = r<sup>2</sup> &nbsp;&rArr;&nbsp; r = sgn(b<sub>Y|X</sub>) &middot; &radic;(b<sub>Y|X</sub> &middot; b<sub>X|Y</sub>)
+      </div>
+
+      <h3>4. Proof that Independence Implies Uncorrelation</h3>
+      <p>
+        If <em>X</em> and <em>Y</em> are statistically independent, their joint density (or PMF) factorizes as f<sub>X,Y</sub>(x, y) = f<sub>X</sub>(x) f<sub>Y</sub>(y). Therefore, the expectation of the product factorizes:
+      </p>
+      <div class="math-block">
+        E[XY] = &int;&int; x y f<sub>X</sub>(x) f<sub>Y</sub>(y) dx dy = ( &int; x f<sub>X</sub>(x) dx )( &int; y f<sub>Y</sub>(y) dy ) = E[X] &middot; E[Y]
+      </div>
+      <p>
+        Substituting into the covariance definition gives Cov(X, Y) = E[XY] - E[X]E[Y] = 0, hence r = Cov(X, Y) / (&sigma;<sub>X</sub>&sigma;<sub>Y</sub>) = 0. The converse is false in general: uncorrelated variables can have deterministic non-linear dependence (e.g., X ~ U(-1, 1) and Y = X<sup>2</sup> yield Cov(X, Y) = E[X<sup>3</sup>] - E[X]E[X<sup>2</sup>] = 0).
+      </p>
+    </section>
+
+    <!-- Section 2: Interactive Regression & Correlation Analyzer -->
+    <section class="section-box" style="border-left: 4px solid #16a34a; margin-top: 30px;">
+      <h2>2. Interactive Dual Regression and Geometric Mean Verifier</h2>
+      <p>
+        Select a preset bivariate dataset or enter custom (x, y) pairs to compute both regression lines, visualize vertical vs. horizontal residual minimization, and verify that <em>r</em> equals the signed geometric mean of the two slopes.
+      </p>
+
+      <div class="calc-controls" style="margin-top: 15px;">
+        <label for="regPreset">Dataset Preset:</label>
+        <select id="regPreset">
+          <option value="positive">Positive Linear Trend (Cyber Load vs Latency)</option>
+          <option value="negative">Negative Linear Trend (Patch Rate vs Incidents)</option>
+          <option value="nonlinear">Uncorrelated Quadratic (Y = X^2, Symmetric)</option>
+        </select>
+        <button id="computeRegBtn">Compute Regression</button>
+      </div>
+
+      <div style="margin-top: 15px;">
+        <label for="regDataInput"><strong>Bivariate Dataset (X, Y) - One pair per line (x, y):</strong></label>
+        <textarea id="regDataInput" rows="5" style="width: 100%; padding: 8px; font-family: monospace;"></textarea>
+      </div>
+
+      <div class="grid-container" style="margin-top: 20px;">
+        <div>
+          <h3>Scatter Plot and Both Regression Lines</h3>
+          <canvas id="regCanvas" width="420" height="320"></canvas>
+          <p style="font-size: 0.9em; color: #475569; margin-top: 6px;">
+            <span style="color: #2563eb; font-weight: bold;">Blue:</span> Y on X (minimizes vertical error) |
+            <span style="color: #16a34a; font-weight: bold;">Green:</span> X on Y (minimizes horizontal error) |
+            <span style="color: #dc2626; font-weight: bold;">Red Dot:</span> Centroid (x&#772;, y&#772;)
+          </p>
+        </div>
+
+        <div>
+          <h3>Regression Parameters and Verification</h3>
+          <div class="table-wrapper">
+            <table class="log-table" id="regStatsTable">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Geometric Interpretation -->
+    <section class="section-box" style="margin-top: 30px;">
+      <h2>3. Geometric Interpretation of the Two Regression Lines</h2>
+      <ul>
+        <li>
+          <strong>Angle Between Lines:</strong> When |r| = 1, all points lie on a single line and both regression lines coincide (b<sub>Y|X</sub> = 1 / b<sub>X|Y</sub>). When r = 0, b<sub>Y|X</sub> = 0 (horizontal line y = y&#772;) and b<sub>X|Y</sub> = 0 (vertical line x = x&#772;), making the two lines perpendicular.
+        </li>
+        <li>
+          <strong>Regression Toward the Mean:</strong> Because |r| &le; 1, predicted standardized scores satisfy |z&#770;<sub>Y</sub>| = |r| |z<sub>X</sub>| &le; |z<sub>X</sub>|, pulling extreme observations closer to the sample mean.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Alessandro Bianco (matr. 2094385) - Statistics
+  </footer>
+</body>
+</html>
