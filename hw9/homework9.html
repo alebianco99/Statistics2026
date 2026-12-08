@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework 9 - Statistics 2026</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../statistics.ico">
+  <script src="homework9.js" defer></script>
+</head>
+<body>
+  <main class="hw-container">
+    <a href="../index.html" class="btn-back">&larr; Back to Home</a>
+    <h1>Statistics</h1>
+    <p>Homework 9: Poisson Processes, Cauchy-Schwarz and Holder Inequalities, and Parabolic Regression</p>
+
+    <!-- ======================================================= -->
+    <!-- 1.A: POISSON PROCESS SIMULATION AND PROOFS              -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #2563eb;">
+      <h2>1.A - Poisson Process: Arrival and Interarrival Distributions</h2>
+
+      <h3>1. Theoretical Distributions and Mathematical Proofs</h3>
+      <p>
+        A homogeneous Poisson process {N(t), t &ge; 0} with rate &lambda; &gt; 0 has stationary, independent increments and P(N(t) = k) = (&lambda;t)<sup>k</sup> e<sup>-&lambda;t</sup> / k!.
+      </p>
+      <ul>
+        <li>
+          <strong>Interarrival Times (T<sub>i</sub> ~ Exp(&lambda;)):</strong> Let T<sub>1</sub> be the time of the first event. Since {T<sub>1</sub> &gt; t} is equivalent to {N(t) = 0}, we have P(T<sub>1</sub> &gt; t) = P(N(t) = 0) = e<sup>-&lambda;t</sup>. Thus F<sub>T</sub>(t) = 1 - e<sup>-&lambda;t</sup> for t &ge; 0, and differentiating yields the Exponential PDF f<sub>T</sub>(t) = &lambda;e<sup>-&lambda;t</sup> (with E[T] = 1/&lambda;, Var(T) = 1/&lambda;<sup>2</sup>). By stationary and independent increments, all interarrival times T<sub>1</sub>, T<sub>2</sub>, ... are i.i.d. Exp(&lambda;).
+        </li>
+        <li>
+          <strong>k-th Arrival Time (S<sub>k</sub> = &sum;<sub>i=1..k</sub> T<sub>i</sub> ~ Gamma(k, &lambda;)):</strong> Since {S<sub>k</sub> &le; t} = {N(t) &ge; k}, the CDF of S<sub>k</sub> is F<sub>S<sub>k</sub></sub>(t) = 1 - &sum;<sub>j=0..k-1</sub> (&lambda;t)<sup>j</sup> e<sup>-&lambda;t</sup> / j!. Differentiating with respect to t cancels all terms in a telescoping sum except j = k - 1, giving the Erlang/Gamma PDF:
+          <div class="math-block">
+            f<sub>S<sub>k</sub></sub>(t) = [ &lambda;<sup>k</sup> t<sup>k-1</sup> e<sup>-&lambda;t</sup> ] / (k - 1)! &nbsp;&nbsp;(t &ge; 0), &nbsp;&nbsp; E[S<sub>k</sub>] = k/&lambda;, &nbsp;&nbsp; Var(S<sub>k</sub>) = k/&lambda;<sup>2</sup>
+          </div>
+          Equivalently, via Moment Generating Functions, M<sub>S<sub>k</sub></sub>(u) = (M<sub>T</sub>(u))<sup>k</sup> = (&lambda; / (&lambda; - u))<sup>k</sup> for u &lt; &lambda;.
+        </li>
+      </ul>
+
+      <h3>2. Interactive Poisson Process Simulator</h3>
+      <div class="calc-controls" style="margin-top: 12px;">
+        <label for="poissonRate">Rate (&lambda;):</label>
+        <input type="number" id="poissonRate" value="2.0" min="0.2" max="20" step="0.2">
+
+        <label for="arrivalIndex">Arrival Index (k):</label>
+        <input type="number" id="arrivalIndex" value="5" min="1" max="25">
+
+        <label for="numSimTraj">Trajectories (M):</label>
+        <input type="number" id="numSimTraj" value="1500" min="100" max="10000" step="100">
+
+        <button id="runPoissonBtn">Simulate Poisson Process</button>
+      </div>
+
+      <div class="grid-container" style="margin-top: 18px;">
+        <div>
+          <h4>Interarrival Time T<sub>1</sub> vs. Exp(&lambda;) PDF</h4>
+          <canvas id="interarrivalCanvas" width="400" height="260"></canvas>
+        </div>
+        <div>
+          <h4>k-th Arrival Time S<sub>k</sub> vs. Gamma(k, &lambda;) PDF</h4>
+          <canvas id="arrivalCanvas" width="400" height="260"></canvas>
+        </div>
+      </div>
+
+      <div class="table-wrapper" style="margin-top: 15px;">
+        <table class="log-table" id="poissonStatsTable">
+          <thead>
+            <tr>
+              <th>Random Variable</th>
+              <th>Theoretical Mean</th>
+              <th>Empirical Mean</th>
+              <th>Theoretical Variance</th>
+              <th>Empirical Variance</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- 1.B: CAUCHY-SCHWARZ AND HOLDER INEQUALITIES             -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #7c3aed; margin-top: 30px;">
+      <h2>1.B - Cauchy-Schwarz and Holder Inequalities</h2>
+
+      <h3>1. Proof of the Cauchy-Schwarz Inequality: |x &middot; y| &le; ||x|| ||y||</h3>
+      <p>
+        Let <strong>x</strong>, <strong>y</strong> &isin; R<sup>n</sup>. If <strong>y</strong> = <strong>0</strong>, both sides equal 0 and the inequality holds trivially. Assume <strong>y</strong> &ne; <strong>0</strong> and consider the non-negative quadratic function of t &isin; R:
+      </p>
+      <div class="math-block">
+        P(t) = ||x + t y||<sup>2</sup> = &sum;<sub>i=1..n</sub> (x<sub>i</sub> + t y<sub>i</sub>)<sup>2</sup> = ||y||<sup>2</sup> t<sup>2</sup> + 2(x &middot; y) t + ||x||<sup>2</sup> &ge; 0
+      </div>
+      <p>
+        Since P(t) &ge; 0 for all t &isin; R and ||y||<sup>2</sup> &gt; 0, the quadratic polynomial has at most one real root, so its discriminant must satisfy &Delta; &le; 0:
+      </p>
+      <div class="math-block">
+        &Delta; = 4(x &middot; y)<sup>2</sup> - 4 ||x||<sup>2</sup> ||y||<sup>2</sup> &le; 0 &nbsp;&rArr;&nbsp; (x &middot; y)<sup>2</sup> &le; ||x||<sup>2</sup> ||y||<sup>2</sup> &nbsp;&rArr;&nbsp; |x &middot; y| &le; ||x|| ||y||
+      </div>
+      <p>
+        Equality holds if and only if &Delta; = 0, meaning there exists t<sub>0</sub> such that <strong>x</strong> + t<sub>0</sub><strong>y</strong> = <strong>0</strong> (linear dependence).
+      </p>
+      <p>
+        <strong>Role in Normalizing Pearson's r:</strong> Defining centered vectors u<sub>i</sub> = x<sub>i</sub> - x&#772; and v<sub>i</sub> = y<sub>i</sub> - y&#772;, Pearson's correlation is r = (u &middot; v) / (||u|| ||v||). Cauchy-Schwarz directly guarantees |r| &le; 1, i.e., r &isin; [-1, 1].
+      </p>
+
+      <h3>2. Generalization: Holder's Inequality</h3>
+      <p>
+        Let p, q &gt; 1 be conjugate exponents satisfying 1/p + 1/q = 1. For any <strong>x</strong>, <strong>y</strong> &
