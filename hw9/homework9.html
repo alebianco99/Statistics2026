@@ -106,4 +106,92 @@
 
       <h3>2. Generalization: Holder's Inequality</h3>
       <p>
-        Let p, q &gt; 1 be conjugate exponents satisfying 1/p + 1/q = 1. For any <strong>x</strong>, <strong>y</strong> &
+        Let p, q &gt; 1 be conjugate exponents satisfying 1/p + 1/q = 1. For any <strong>x</strong>, <strong>y</strong> &isin; R<sup>n</sup>:
+      </p>
+      <div class="math-block">
+        &sum;<sub>i=1..n</sub> |x<sub>i</sub> y<sub>i</sub>| &le; ( &sum;<sub>i=1..n</sub> |x<sub>i</sub>|<sup>p</sup> )<sup>1/p</sup> ( &sum;<sub>i=1..n</sub> |y<sub>i</sub>|<sup>q</sup> )<sup>1/q</sup> = ||x||<sub>p</sub> ||y||<sub>q</sub>
+      </div>
+      <p>
+        <strong>Proof Outline:</strong> By strict concavity of ln(z), for any a, b &ge; 0 we obtain Young's inequality: ab &le; a<sup>p</sup>/p + b<sup>q</sup>/q. Setting a<sub>i</sub> = |x<sub>i</sub>| / ||x||<sub>p</sub> and b<sub>i</sub> = |y<sub>i</sub>| / ||y||<sub>q</sub> (for non-zero vectors) and summing over i = 1, ..., n yields:
+      </p>
+      <div class="math-block">
+        &sum;<sub>i=1..n</sub> (|x<sub>i</sub>| / ||x||<sub>p</sub>)(|y<sub>i</sub>| / ||y||<sub>q</sub>) &le; (1/p) &sum;<sub>i=1..n</sub> |x<sub>i</sub>|<sup>p</sup> / ||x||<sub>p</sub><sup>p</sup> + (1/q) &sum;<sub>i=1..n</sub> |y<sub>i</sub>|<sup>q</sup> / ||y||<sub>q</sub><sup>q</sup> = 1/p + 1/q = 1
+      </div>
+      <p>
+        Multiplying through by ||x||<sub>p</sub> ||y||<sub>q</sub> completes the proof. Setting p = q = 2 recovers the Cauchy-Schwarz inequality as a special case.
+      </p>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- 2: PARABOLIC REGRESSION AND R^2 VS r^2                  -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #16a34a; margin-top: 30px;">
+      <h2>2 - Parabolic (Quadratic) Regression and R<sup>2</sup> vs. r<sup>2</sup></h2>
+
+      <h3>1. Least Squares Solution for a Parabola</h3>
+      <p>
+        To fit a quadratic curve y&#770;<sub>i</sub> = a + b x<sub>i</sub> + c x<sub>i</sub><sup>2</sup>, we minimize S(a, b, c) = &sum;<sub>i=1..n</sub> (y<sub>i</sub> - a - b x<sub>i</sub> - c x<sub>i</sub><sup>2</sup>)<sup>2</sup>. Setting partial derivatives with respect to a, b, and c to zero gives the 3x3 system of normal equations:
+      </p>
+      <div class="math-block">
+        n a + (&sum; x<sub>i</sub>) b + (&sum; x<sub>i</sub><sup>2</sup>) c = &sum; y<sub>i</sub><br>
+        (&sum; x<sub>i</sub>) a + (&sum; x<sub>i</sub><sup>2</sup>) b + (&sum; x<sub>i</sub><sup>3</sup>) c = &sum; x<sub>i</sub> y<sub>i</sub><br>
+        (&sum; x<sub>i</sub><sup>2</sup>) a + (&sum; x<sub>i</sub><sup>3</sup>) b + (&sum; x<sub>i</sub><sup>4</sup>) c = &sum; x<sub>i</sub><sup>2</sup> y<sub>i</sub>
+      </div>
+
+      <h3>2. Interactive Quadratic vs. Linear Regression Comparator</h3>
+      <div class="calc-controls" style="margin-top: 12px;">
+        <label for="quadPreset">Dataset Preset:</label>
+        <select id="quadPreset">
+          <option value="parabolic">Curved Trend (Quadratic U-Shape with Noise)</option>
+          <option value="symmetric">Symmetric Parabola (Y = X^2, r = 0 vs R^2 = 1)</option>
+          <option value="linear">Pure Linear Trend (c ~ 0, R^2 ~ r^2)</option>
+        </select>
+        <button id="runQuadBtn">Fit Parabola and Line</button>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label for="quadDataInput"><strong>Dataset (X, Y) - One pair per line (x, y):</strong></label>
+        <textarea id="quadDataInput" rows="5" style="width: 100%; padding: 8px; font-family: monospace;"></textarea>
+      </div>
+
+      <div class="grid-container" style="margin-top: 18px;">
+        <div>
+          <h4>Quadratic Fit (Green) vs. Linear Fit (Blue)</h4>
+          <canvas id="quadCanvas" width="420" height="300"></canvas>
+        </div>
+        <div>
+          <h4>Goodness of Fit Comparison (R<sup>2</sup> vs. r<sup>2</sup>)</h4>
+          <div class="table-wrapper">
+            <table class="log-table" id="quadStatsTable">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 18px;">3. Discussion of R<sup>2</sup> vs. Squared Pearson Correlation (r<sup>2</sup>)</h3>
+      <ul>
+        <li>
+          <strong>Definition of R<sup>2</sup>:</strong> The coefficient of determination R<sup>2</sup> = 1 - (SS<sub>res</sub> / SS<sub>tot</sub>) = SS<sub>reg</sub> / SS<sub>tot</sub> measures the proportion of total variance in Y explained by the fitted values y&#770;. In any OLS model with an intercept, R<sup>2</sup> equals Corr(Y, y&#770;)<sup>2</sup>.
+        </li>
+        <li>
+          <strong>Difference from the Linear Case:</strong> In simple linear regression (y&#770; = a + b x), y&#770; is an affine function of X, so Corr(Y, y&#770;)<sup>2</sup> = Corr(Y, X)<sup>2</sup> = r<sup>2</sup>. In parabolic regression (y&#770; = a + b x + c x<sup>2</sup>), y&#770; depends on both X and X<sup>2</sup>, capturing non-linear curvature that Pearson's linear correlation r cannot detect. Because the quadratic model nests the linear model (as c = 0), we always have R<sup>2</sup><sub>quad</sub> &ge; R<sup>2</sup><sub>lin</sub> = r<sup>2</sup>.
+        </li>
+        <li>
+          <strong>When R<sup>2</sup> Coincides with r<sup>2</sup>:</strong> R<sup>2</sup><sub>quad</sub> = r<sup>2</sup> occurs if and only if the estimated quadratic coefficient is zero (c = 0), i.e., when X<sup>2</sup> adds zero linear predictive power beyond X (equivalently, the partial correlation between Y and X<sup>2</sup> given X is zero).
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Alessandro Bianco (matr. 2094385) - Statistics
+  </footer>
+</body>
+</html>
