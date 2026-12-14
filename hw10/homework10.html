@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework 10 - Statistics 2026</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../statistics.ico">
+  <script src="homework10.js" defer></script>
+</head>
+<body>
+  <main class="hw-container">
+    <a href="../index.html" class="btn-back">&larr; Back to Home</a>
+    <h1>Statistics</h1>
+    <p>Homework 10: Geometric Brownian Motion, Ornstein-Uhlenbeck Processes, Multinomial Limit and Concentration Inequalities</p>
+
+    <!-- ======================================================= -->
+    <!-- 1. GBM VS ORNSTEIN-UHLENBECK SIMULATION                 -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #2563eb;">
+      <h2>1 - Geometric Brownian Motion vs. Ornstein-Uhlenbeck Process</h2>
+
+      <h3>1. Stochastic Differential Equations and Exact Discretizations</h3>
+      <p>
+        Starting from a standard Brownian motion W<sub>t</sub> (with increments dW<sub>t</sub> ~ N(0, dt)), we compare two continuous-time diffusion models:
+      </p>
+      <ul>
+        <li>
+          <strong>Geometric Brownian Motion (GBM):</strong> Models multiplicative growth with drift &mu; and volatility &sigma; &gt; 0:
+          <div class="math-block">
+            dS<sub>t</sub> = &mu; S<sub>t</sub> dt + &sigma; S<sub>t</sub> dW<sub>t</sub> &nbsp;&rArr;&nbsp; S<sub>t+&Delta;t</sub> = S<sub>t</sub> exp( (&mu; - &sigma;<sup>2</sup>/2)&Delta;t + &sigma;&radic;(&Delta;t) Z<sub>t</sub> )
+          </div>
+          By Ito's Lemma on ln(S<sub>t</sub>), S<sub>t</sub> is log-normally distributed, strictly positive (S<sub>t</sub> &gt; 0), non-stationary, with E[S<sub>t</sub>] = S<sub>0</sub> e<sup>&mu;t</sup> and Var(S<sub>t</sub>) = S<sub>0</sub><sup>2</sup> e<sup>2&mu;t</sup> (e<sup>&sigma;<sup>2</sup>t</sup> - 1).
+        </li>
+        <li>
+          <strong>Ornstein-Uhlenbeck (OU) Mean-Reverting Process:</strong> Models additive noise with reversion speed &theta; &gt; 0 toward a long-term equilibrium level &mu;<sub>eq</sub>:
+          <div class="math-block">
+            dX<sub>t</sub> = &theta;(&mu;<sub>eq</sub> - X<sub>t</sub>) dt + &sigma; dW<sub>t</sub> &nbsp;&rArr;&nbsp; X<sub>t+&Delta;t</sub> = X<sub>t</sub> e<sup>-&theta;&Delta;t</sup> + &mu;<sub>eq</sub>(1 - e<sup>-&theta;&Delta;t</sup>) + &sigma; &radic;[ (1 - e<sup>-2&theta;&Delta;t</sup>) / (2&theta;) ] Z<sub>t</sub>
+          </div>
+          X<sub>t</sub> is Gaussian, can take negative values, pulls trajectories back toward &mu;<sub>eq</sub>, and converges to a stationary distribution N(&mu;<sub>eq</sub>, &sigma;<sup>2</sup> / (2&theta;)) as t &rarr; &infin;.
+        </li>
+      </ul>
+
+      <h3>2. Interactive Trajectory Simulator and Comparison</h3>
+      <div class="calc-controls" style="margin-top: 12px;">
+        <label for="simHorizon">Horizon (T):</label>
+        <input type="number" id="simHorizon" value="5" min="1" max="50" step="1">
+
+        <label for="simSteps">Steps (N):</label>
+        <input type="number" id="simSteps" value="250" min="50" max="2000" step="50">
+
+        <label for="simPaths">Trajectories (M):</label>
+        <input type="number" id="simPaths" value="30" min="5" max="150" step="5">
+
+        <label for="procSigma">Volatility (&sigma;):</label>
+        <input type="number" id="procSigma" value="0.35" min="0.05" max="2.0" step="0.05">
+      </div>
+
+      <div class="calc-controls" style="margin-top: 10px;">
+        <label for="gbmMu">GBM Drift (&mu;):</label>
+        <input type="number" id="gbmMu" value="0.15" min="-0.5" max="1.0" step="0.05">
+
+        <label for="ouTheta">OU Speed (&theta;):</label>
+        <input type="number" id="ouTheta" value="1.5" min="0.1" max="10.0" step="0.1">
+
+        <label for="ouMean">OU Equilibrium (&mu;<sub>eq</sub>):</label>
+        <input type="number" id="ouMean" value="1.0" min="-10" max="10" step="0.5">
+
+        <button id="runSdeBtn">Simulate Processes</button>
+      </div>
+
+      <div class="grid-container" style="margin-top: 18px;">
+        <div>
+          <h4>Geometric Brownian Motion (S<sub>0</sub> = 1.0)</h4>
+          <canvas id="gbmCanvas" width="420" height="280"></canvas>
+        </div>
+        <div>
+          <h4>Ornstein-Uhlenbeck Process (X<sub>0</sub> = 2.5)</h4>
+          <canvas id="ouCanvas" width="420" height="280"></canvas>
+        </div>
+      </div>
+
+      <div class="table-wrapper" style="margin-top: 15px;">
+        <table class="log-table" id="sdeStatsTable">
+          <thead>
+            <tr>
+              <th>Process (at t = T)</th>
+              <th>Theoretical Mean</th>
+              <th>Empirical Mean</th>
+              <th>Theoretical Variance</th>
+              <th>Empirical Variance</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top: 18px;">3. Structural Comparison of Trajectories</h3>
+      <ul>
+        <li><strong>Boundary and Sign Behavior:</strong> GBM paths remain strictly positive due to exponential scaling, whereas OU paths fluctuate symmetrically around &mu;<sub>eq</sub> and may cross zero.</li>
+        <li><strong>Dispersion Over Time:</strong> GBM variance grows exponentially with t (fanning out), while OU variance saturates at &sigma;<sup>2</sup>/(2&theta;), bounding trajectories inside a stationary band.</li>
+        <li><strong>Domain Applications:</strong> GBM models asset prices and exponential growth phenomena; OU models interest rates, mean-reverting spreads, physical velocity under friction, and network latency fluctuations around a baseline.</li>
+      </ul>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- 2. MULTINOMIAL TO POISSON LIMIT THEOREM                 -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #7c3aed; margin-top: 30px;">
+      <h2>2 - Poisson Distribution as the Limit of the Multinomial Distribution</h2>
+
+      <h3>1. Setup and Statement</h3>
+      <p>
+        Consider a sequence of Multinomial random vectors (X<sub>n,1</sub>, ..., X<sub>n,k</sub>, X<sub>n,0</sub>) ~ Multinomial(n; p<sub>n,1</sub>, ..., p<sub>n,k</sub>, p<sub>n,0</sub>), where for each category j = 1, ..., k we set p<sub>n,j</sub> = &lambda;<sub>j</sub> / n with fixed &lambda;<sub>j</sub> &gt; 0, and p<sub>n,0</sub> = 1 - (&sum;<sub>j=1..k</sub> &lambda;<sub>j</sub>) / n for n &gt; &sum;<sub>j=1..k</sub> &lambda;<sub>j</sub>.
+      </p>
+      <p>
+        We prove that as n &rarr; &infin;, the joint distribution of (X<sub>n,1</sub>, ..., X<sub>n,k</sub>) converges to the product of k independent Poisson(&lambda;<sub>j</sub>) distributions.
+      </p>
+
+      <h3>2. Step-by-Step Proof</h3>
+      <p>
+        Fix non-negative integers x<sub>1</sub>, ..., x<sub>k</sub> &isin; {0, 1, 2, ...} and let s = &sum;<sub>j=1..k</sub> x<sub>j</sub> and &Lambda; = &sum;<sub>j=1..k</sub> &lambda;<sub>j</sub>. For n &ge; s, the joint probability mass function is:
+      </p>
+      <div class="math-block">
+        P(X<sub>n,1</sub> = x<sub>1</sub>, ..., X<sub>n,k</sub> = x<sub>k</sub>) = [ n! / (x<sub>1</sub>! &cdots; x<sub>k</sub>! (n - s)!) ] &middot; &prod;<sub>j=1..k</sub> (&lambda;<sub>j</sub> / n)<sup>x<sub>j</sub></sup> &middot; (1 - &Lambda; / n)<sup>n - s</sup>
+      </div>
+      <p>
+        Rearranging the factors of n<sup>s</sup> = &prod;<sub>j=1..k</sub> n<sup>x<sub>j</sub></sup> yields three terms:
+      </p>
+      <div class="math-block">
+        P(X<sub>n,1</sub> = x<sub>1</sub>, ..., X<sub>n,k</sub> = x<sub>k</sub>) = [ &prod;<sub>j=1..k</sub> (&lambda;<sub>j</sub><sup>x<sub>j</sub></sup> / x<sub>j</sub>!) ] &middot; [ n! / ((n - s)! n<sup>s</sup>) ] &middot; (1 - &Lambda; / n)<sup>n - s</sup>
+      </div>
+      <p>
+        Evaluating the limit of each n-dependent factor as n &rarr; &infin;:
+      </p>
+      <ol>
+        <li>
+          <strong>Factorial Ratio:</strong> n! / ((n - s)! n<sup>s</sup>) = (n / n) &middot; ((n - 1) / n) &cdots; ((n - s + 1) / n) = &prod;<sub>m=0..s-1</sub> (1 - m / n) &rarr; 1, since s is fixed.
+        </li>
+        <li>
+          <strong>Exponential Term:</strong> (1 - &Lambda; / n)<sup>n - s</sup> = (1 - &Lambda; / n)<sup>n</sup> &middot; (1 - &Lambda; / n)<sup>-s</sup> &rarr; e<sup>-&Lambda;</sup> &middot; 1 = &prod;<sub>j=1..k</sub> e<sup>-&lambda;<sub>j</sub></sup>.
+        </li>
+      </ol>
+      <p>
+        Combining all limits gives:
+      </p>
+      <div class="math-block">
+        lim<sub>n&rarr;&infin;</sub> P(X<sub>n,1</sub> = x<sub>1</sub>, ..., X<sub>n,k</sub> = x<sub>k</sub>) = &prod;<sub>j=1..k</sub> ( &lambda;<sub>j</sub><sup>x<sub>j</sub></sup> e<sup>-&lambda;<sub>j</sub></sup> / x<sub>j</sub>! )
+      </div>
+      <p>
+        This is the exact joint PMF of k independent Poisson(&lambda;<sub>j</sub>) random variables (for k = 1, it reduces to the classical Binomial-to-Poisson limit theorem).
+      </p>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- 3. MARKOV AND CHEBYSHEV INEQUALITIES                    -->
+    <!-- ======================================================= -->
+    <section class="section-box" style="border-left: 4px solid #16a34a; margin-top: 30px;">
+      <h2>3 - Markov's and Chebyshev's Inequalities (Discrete and Continuous)</h2>
+
+      <h3>1. Proof of Markov's Inequality</h3>
+      <p>
+        <strong>Theorem:</strong> Let X be a non-negative random variable (P(X &ge; 0) = 1) with finite expectation E[X] &lt; &infin;. For every constant a &gt; 0:
+      </p>
+      <div class="math-block">
+        P(X &ge; a) &le; E[X] / a
+      </div>
+      <p>
+        <strong>Unified Proof via Indicator Functions:</strong> Define the indicator random variable I<sub>{X &ge; a}</sub>, which equals 1 if X &ge; a and 0 otherwise. Since X &ge; 0 everywhere, the pointwise inequality a &middot; I<sub>{X &ge; a}</sub> &le; X holds for all outcomes (if X &ge; a, a &le; X; if 0 &le; X &lt; a, 0 &le; X). Taking expectations on both sides and using monotonicity and linearity of expectation:
+      </p>
+      <div class="math-block">
+        E[ a &middot; I<sub>{X &ge; a}</sub> ] &le; E[X] &nbsp;&rArr;&nbsp; a &middot; P(X &ge; a) &le; E[X] &nbsp;&rArr;&nbsp; P(X &ge; a) &le; E[X] / a
+      </div>
+      <p>
+        <strong>Explicit Continuous Distribution Argument:</strong> If X has continuous probability density function f<sub>X</sub>(x) supported on [0, &infin;):
+      </p>
+      <div class="math-block">
+        E[X] = &int;<sub>0</sub><sup>&infin;</sup> x f<sub>X</sub>(x) dx = &int;<sub>0</sub><sup>a</sup> x f<sub>X</sub>(x) dx + &int;<sub>a</sub><sup>&infin;</sup> x f<sub>X</sub>(x) dx &ge; &int;<sub>a</sub><sup>&infin;</sup> a f<sub>X</sub>(x) dx = a &middot; P(X &ge; a)
+      </div>
+      <p>
+        Dividing both sides by a &gt; 0 yields P(X &ge; a) &le; E[X] / a.
+      </p>
+
+      <h3>2. Proof of Chebyshev's Inequality</h3>
+      <p>
+        <strong>Theorem:</strong> Let Y be any random variable with finite mean &mu; = E[Y] and finite variance &sigma;<sup>2</sup> = Var(Y) &lt; &infin;. For any &epsilon; &gt; 0 (or k &gt; 0 with &epsilon; = k&sigma;):
+      </p>
+      <div class="math-block">
+        P(|Y - &mu;| &ge; &epsilon;) &le; &sigma;<sup>2</sup> / &epsilon;<sup>2</sup> &nbsp;&nbsp;and&nbsp;&nbsp; P(|Y - &mu;| &ge; k&sigma;) &le; 1 / k<sup>2</sup>
+      </div>
+      <p>
+        <strong>Proof from Markov's Inequality:</strong> Observe that the event {|Y - &mu;| &ge; &epsilon;} is identical to {(Y - &mu;)<sup>2</sup> &ge; &epsilon;<sup>2</sup>}. Defining the non-negative random variable X = (Y - &mu;)<sup>2</sup> &ge; 0 and threshold a = &epsilon;<sup>2</sup> &gt; 0, we apply Markov's inequality:
+      </p>
+      <div class="math-block">
+        P(|Y - &mu;| &ge; &epsilon;) = P((Y - &mu;)<sup>2</sup> &ge; &epsilon;<sup>2</sup>) &le; E[(Y - &mu;)<sup>2</sup>] / &epsilon;<sup>2</sup> = &sigma;<sup>2</sup> / &epsilon;<sup>2</sup>
+      </div>
+      <p>
+        <strong>Explicit Continuous Distribution Argument:</strong> For a continuous random variable Y with density f<sub>Y</sub>(y), splitting the variance integral over the region A<sub>&epsilon;</sub> = {y &isin; R : |y - &mu;| &ge; &epsilon;} gives:
+      </p>
+      <div class="math-block">
+        &sigma;<sup>2</sup> = &int;<sub>-&infin;</sub><sup>&infin;</sup> (y - &mu;)<sup>2</sup> f<sub>Y</sub>(y) dy &ge; &int;<sub>A<sub>&epsilon;</sub></sub> (y - &mu;)<sup>2</sup> f<sub>Y</sub>(y) dy &ge; &epsilon;<sup>2</sup> &int;<sub>A<sub>&epsilon;</sub></sub> f<sub>Y</sub>(y) dy = &epsilon;<sup>2</sup> P(|Y - &mu;| &ge; &epsilon;)
+      </div>
+      <p>
+        Dividing by &epsilon;<sup>2</sup> establishes Chebyshev's inequality directly without assuming any parametric distribution family.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Alessandro Bianco (matr. 2094385) - Statistics
+  </footer>
+</body>
+</html>
