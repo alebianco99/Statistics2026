@@ -1,6 +1,6 @@
 # Statistics 2026
 
-Interactive portfolio for the **Statistics** course (2026), focused on probability theory, stochastic processes, statistical inference, and quantitative cybersecurity applications.
+Interactive portfolio for the **Statistics** course (2026), featuring interactive simulations, visualizations, and mathematical proofs covering cryptography and cryptanalysis, probability theory, numerical integration and approximations, statistical inference, correlation and regression, concentration inequalities, and stochastic processes. Each module can be explored directly through the live web interface.
 
 **Live Demo:** [https://alebianco99.github.io/Statistics2026/](https://alebianco99.github.io/Statistics2026/)  
 **Repository:** [https://github.com/alebianco99/Statistics2026](https://github.com/alebianco99/Statistics2026)
